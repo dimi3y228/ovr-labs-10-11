@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>№11 · Таблица умножения</title>
+<style>
+body { margin:3%; font:16px Arial; color:#172d47; background:#eff3fa }
+header,main,nav,.cards { display:flex; gap:10px }
+header,.cards { flex-wrap:wrap }
+main { margin:20px 0; overflow:auto; align-items:start }
+nav { flex-direction:column; text-align:center }
+a { color:#1748c6; text-decoration:none }
+a:hover { text-decoration:underline }
+header a,nav a,.card { padding:10px; background:white; border-radius:8px }
+.active { background:#1748c6; color:white }
+table { width:100%; border-collapse:collapse; background:white }
+td { border:1px solid #71849c; text-align:center; padding:14px 6px; white-space:nowrap }
+.cards { flex:1 }
+.card { flex:1 1 190px; text-align:center; line-height:2 }
+.card:only-child,td:only-child { font-size:25px }
+</style>
+<h1>Таблица умножения</h1>
+<header></header>
+<main><nav></nav></main>
+<footer></footer>
+<script>
+const params = new URLSearchParams(location.search);
+const mode = params.get('html_type');
+const type = ['TABLE', 'DIV'].includes(mode) ? mode : '';
+const numbers = [2,3,4,5,6,7,8,9];
+const n = /^[2-9]$/.test(params.get('content')) ? Number(params.get('content')) : 0;
+const columns = n ? [n] : numbers;
+
+function menu(parent, label, layout, column, active) {
+    const query = new URLSearchParams();
+    if (layout) query.set('html_type', layout);
+    if (column) query.set('content', column);
+    const link = document.createElement('a');
+    link.href = '?' + query;
+    link.textContent = label;
+    if (active) link.className = 'active';
+    document.querySelector(parent).append(link);
+}
+menu('header', 'Табличная верстка', 'TABLE', n, type === 'TABLE');
+menu('header', 'Блочная верстка', 'DIV', n, type === 'DIV');
+menu('nav', 'Всё', type, 0, !n);
+for (const i of numbers) menu('nav', i, type, i, n === i);
+
+function num(x) {
+    return x <= 9 ? '<a href="?content=' + x + '">' + x + '</a>' : x;
+}
+function example(a, b) {
+    return num(a) + ' × ' + num(b) + ' = ' + num(a*b);
+}
+
+const main = document.querySelector('main');
+if (type === 'DIV') {
+    const cards = document.createElement('div');
+    cards.className = 'cards';
+    for (const a of columns) {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = '<b>На ' + a + '</b><br>' + numbers.map(b => example(a,b)).join('<br>');
+        cards.append(card);
+    }
+    main.append(cards);
+} else {
+    const table = document.createElement('table');
+    for (const b of numbers) {
+        const row = table.insertRow();
+        for (const a of columns) row.insertCell().innerHTML = example(a,b);
+    }
+    main.append(table);
+}
+const date = new Date().toLocaleString('ru-RU', {timeZone:'Europe/Moscow'}).replace(',', '');
+document.querySelector('footer').textContent = [
+    type === 'DIV' ? 'Блочная верстка' : 'Табличная верстка',
+    n ? 'Столбец на ' + n : 'Вся таблица', date
+].join(' · ');
+</script>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>№10 · Анализ текста</title>
+<style>
+body { max-width:700px; margin:30px auto; padding:0 15px; font:17px Arial; color:#183448 }
+textarea,table { width:100%; margin:12px 0; border-collapse:collapse; font:inherit }
+td { border:1px solid #99aabb; padding:7px; overflow-wrap:anywhere }
+p { color:teal; font-style:italic; white-space:pre-wrap; overflow-wrap:anywhere }
+button,a { background:teal; color:white; padding:10px; border:0; font:inherit; display:inline-block }
+</style>
+<h1>Анализ текста</h1>
+<form>
+    <label>Введите текст<textarea name="data" rows="7"></textarea></label>
+    <button>Анализировать</button>
+</form>
+<section hidden>
+    <p></p>
+    <div id="tables"></div>
+    <a href="./">Другой анализ</a>
+</section>
+<script>
+const form = document.querySelector('form');
+const result = document.querySelector('section');
+
+function count(items) {
+    const totals = new Map();
+    for (const item of items) totals.set(item, (totals.get(item) || 0) + 1);
+    return [...totals];
+}
+
+function showTable(title, rows) {
+    const table = document.createElement('table');
+    table.createCaption().textContent = title;
+    const labels = new Map([[' ', 'Пробел'], ['\n', 'Перенос строки'], ['\t', 'Табуляция']]);
+    for (const [key, value] of rows) {
+        const row = table.insertRow();
+        row.insertCell().textContent = labels.get(key) || key;
+        row.insertCell().textContent = value;
+    }
+    if (!rows.length) table.insertRow().insertCell().textContent = 'Нет слов';
+    document.querySelector('#tables').append(table);
+}
+
+form.onsubmit = event => {
+    event.preventDefault();
+    const text = form.elements.data.value;
+    form.hidden = true;
+    result.hidden = false;
+    result.querySelector('p').textContent = text || 'Нет текста для анализа';
+    if (!text) return;
+    const lower = text.toLowerCase();
+    const words = lower.match(/\p{L}+/gu) || [];
+    const stats = [['Символы с пробелами', [...text].length], ['Слова', words.length]];
+    const groups = {'Буквы':'L', 'Строчные':'Ll', 'Заглавные':'Lu', 'Знаки препинания':'P', 'Цифры':'Nd'};
+    for (const [name, code] of Object.entries(groups)) {
+        const pattern = new RegExp('\\p{' + code + '}', 'gu');
+        stats.push([name, (text.match(pattern) || []).length]);
+    }
+    showTable('Сводка', stats);
+    showTable('Частота слов', count(words).sort(([a],[b]) => a.localeCompare(b, 'ru')));
+    showTable('Частота символов', count(lower));
+};
+</script>
+</html>
